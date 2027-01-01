@@ -26,6 +26,10 @@
     <string>26.0</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>MeetInk dùng micro để thu giọng của bạn trong cuộc họp.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>MeetInk thu âm thanh máy đang phát để chép lời người khác trong cuộc họp.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>SUFeedURL</key>

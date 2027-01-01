@@ -2,6 +2,7 @@
 .build/
 .swiftpm/
 dist/
+vendor/
 *.p12
 *.pem
 *.key

@@ -2,7 +2,11 @@
 
 Ứng dụng macOS chép lời cuộc họp ngay trên máy. Yêu cầu macOS 26 trở lên.
 
-Bản hiện tại mới là khung: chưa có thu âm và chép lời.
+- Thu micro và âm thanh hệ thống thành hai kênh ("Tôi" và "Người khác"), hoặc import file âm thanh, video.
+- Chép lời tiếng Việt sau khi thu xong, bằng [TinyASR](https://github.com/dkaraush/tinyasr). Âm thanh không rời khỏi máy.
+- Tìm trong các bản chép lời, bấm vào mốc thời gian để nghe lại.
+
+Nên đeo tai nghe khi họp: dùng loa ngoài thì micro thu lại cả giọng người khác, và câu bị chép hai lần.
 
 ## Cài đặt
 
@@ -13,6 +17,8 @@ Bản hiện tại mới là khung: chưa có thu âm và chép lời.
 Các bản sau cập nhật trong app: menu **MeetInk > Kiểm tra cập nhật…**.
 
 ## Phát hành (dành cho người phát triển)
+
+Build từ mã nguồn cần Xcode 26 và Rust. Chạy `scripts/fetch-tinyasr.sh` trước `swift build`.
 
 Lần đầu duy nhất, tạo khoá ký và đưa vào GitHub (cần `gh` đã đăng nhập):
 

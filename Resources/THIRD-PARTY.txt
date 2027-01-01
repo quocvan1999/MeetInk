@@ -1,0 +1,5 @@
+TinyASR (https://github.com/dkaraush/tinyasr): Apache License 2.0, see TinyASR-LICENSE.txt.
+TinyASR models were trained on, among other data, YODAS v3 (CC BY 3.0).
+Silero VAD (https://github.com/snakers4/silero-vad): MIT License, Copyright (c) Silero Team.
+Sparkle (https://sparkle-project.org): MIT License.
+GRDB.swift (https://github.com/groue/GRDB.swift): MIT License.
