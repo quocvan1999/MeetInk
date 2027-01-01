@@ -7,7 +7,8 @@ struct TranscriptView: View {
     var body: some View {
         content
             .navigationTitle(recording.title)
-            .safeAreaInset(edge: .bottom) {
+            .navigationSubtitle(recording.createdAt.formatted(date: .long, time: .shortened))
+            .safeAreaBar(edge: .bottom) {
                 if model.player.duration > 0 {
                     PlayerBar(player: model.player)
                 }
@@ -17,20 +18,26 @@ struct TranscriptView: View {
     @ViewBuilder private var content: some View {
         if !model.segments.isEmpty {
             List(model.segments) { segment in
-                HStack(alignment: .firstTextBaseline) {
-                    Button(formatTime(segment.start)) { model.player.play(from: segment.start) }
-                        .buttonStyle(.link)
-                        .monospacedDigit()
-                    VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline) {
                         if let speaker = segment.speaker {
                             Text(speaker == .me ? "Tôi" : "Người khác")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .font(.headline)
+                                .foregroundStyle(speaker == .me ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                         }
-                        Text(segment.text)
-                            .textSelection(.enabled)
+                        Button(formatTime(segment.start)) { model.player.play(from: segment.start) }
+                            .buttonStyle(.link)
+                            .font(.subheadline.monospacedDigit())
+                            .help("Phát từ đoạn này")
                     }
+                    Text(segment.text)
+                        .font(.title3)
+                        .lineSpacing(4)
+                        .textSelection(.enabled)
                 }
+                .padding(.vertical, 8)
+                .padding(.horizontal)
+                .listRowSeparator(.hidden)
             }
         } else {
             switch recording.status {

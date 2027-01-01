@@ -13,13 +13,14 @@ struct SidebarView: View {
             ForEach(groupByDay(model.recordings), id: \.title) { group in
                 Section(group.title) {
                     ForEach(group.recordings) { recording in
-                        row(recording).tag(recording.id)
+                        // The tag must have the non-optional selection type, or rows cannot be clicked.
+                        row(recording).tag(recording.id!)
                     }
                 }
             }
         }
-        .contextMenu(forSelectionType: Int64?.self) { ids in
-            if let recording = model.recordings.first(where: { ids.contains($0.id) }) {
+        .contextMenu(forSelectionType: Int64.self) { ids in
+            if let recording = model.recordings.first(where: { ids.contains($0.id!) }) {
                 let isBusy = [Recording.Status.recording, .transcribing].contains(recording.status)
                 Button("Đổi tên…") {
                     title = recording.title
@@ -50,23 +51,32 @@ struct SidebarView: View {
     }
 
     private func row(_ recording: Recording) -> some View {
-        VStack(alignment: .leading) {
-            Text(recording.title)
-                .lineLimit(1)
-            switch recording.status {
-            case .recording:
-                Text(model.active?.id == recording.id ? "Đang thu" : "Đang import")
-            case .queued:
-                Text("Chờ chép lời")
-            case .transcribing:
-                ProgressView(value: model.progress)
-            case .done:
-                Text(formatTime(recording.duration))
-            case .failed:
-                Label("Lỗi", systemImage: "exclamationmark.triangle")
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(recording.title)
+                    .lineLimit(1)
+                status(of: recording)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
+        } icon: {
+            Image(systemName: recording.source == .recorded ? "mic" : "waveform")
         }
-        .font(.subheadline)
-        .foregroundStyle(.primary)
+        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder private func status(of recording: Recording) -> some View {
+        switch recording.status {
+        case .recording:
+            Text(model.active?.id == recording.id ? "Đang thu" : "Đang import")
+        case .queued:
+            Text("Chờ chép lời · \(formatTime(recording.duration))")
+        case .transcribing:
+            ProgressView(value: model.progress)
+        case .done:
+            Text(recordingSubtitle(recording))
+        case .failed:
+            Label("Chép lời lỗi · \(formatTime(recording.duration))", systemImage: "exclamationmark.triangle")
+        }
     }
 }

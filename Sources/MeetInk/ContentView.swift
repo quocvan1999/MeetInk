@@ -12,30 +12,38 @@ struct ContentView: View {
             SidebarView()
         } detail: {
             detail
+                .onChange(of: model.selected == nil) { _, isEmpty in
+                    if isEmpty { isInspectorShown = false }
+                }
+                .toolbar {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        Button(
+                            model.active == nil ? "Thu âm" : "Dừng",
+                            systemImage: model.active == nil ? "record.circle" : "stop.circle.fill",
+                            action: model.toggleRecording
+                        )
+                        .help(model.active == nil ? "Thu âm" : "Dừng thu")
+                        .disabled(model.isStarting)
+                        Button("Import", systemImage: "square.and.arrow.down") { model.isImporterShown = true }
+                            .help("Import file âm thanh hoặc video")
+                    }
+                    ToolbarSpacer(.fixed)
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Thông tin", systemImage: "info.circle") { isInspectorShown.toggle() }
+                            .help("Thông tin bản ghi")
+                            .disabled(model.selected == nil)
+                    }
+                }
+                .inspector(isPresented: Binding(
+                    get: { isInspectorShown && model.selected != nil },
+                    set: { isInspectorShown = $0 }
+                )) {
+                    if let recording = model.selected {
+                        RecordingInspector(recording: recording)
+                    }
+                }
         }
         .searchable(text: $model.searchText, placement: .sidebar, prompt: "Tìm bản ghi")
-        .inspector(isPresented: $isInspectorShown) {
-            if let recording = model.selected {
-                RecordingInspector(recording: recording)
-            }
-        }
-        .toolbar {
-            ToolbarItem {
-                Button(
-                    model.active == nil ? "Thu âm" : "Dừng",
-                    systemImage: model.active == nil ? "record.circle" : "stop.circle",
-                    action: model.toggleRecording
-                )
-                .disabled(model.isStarting)
-            }
-            ToolbarItem {
-                Button("Import", systemImage: "square.and.arrow.down") { model.isImporterShown = true }
-            }
-            ToolbarSpacer(.fixed)
-            ToolbarItem {
-                Button("Thông tin", systemImage: "info.circle") { isInspectorShown.toggle() }
-            }
-        }
         .fileImporter(
             isPresented: $model.isImporterShown,
             allowedContentTypes: [.audio, .movie],
@@ -60,11 +68,16 @@ struct ContentView: View {
         if let recording = model.selected {
             TranscriptView(recording: recording)
         } else {
-            ContentUnavailableView(
-                model.recordings.isEmpty ? "Chưa có bản ghi" : "Chọn một bản ghi",
-                systemImage: "waveform",
-                description: Text("Bấm Thu âm, Import, hoặc kéo file âm thanh vào đây.")
-            )
+            ContentUnavailableView {
+                Label(model.recordings.isEmpty ? "Chưa có bản ghi" : "Chọn một bản ghi", systemImage: "waveform")
+            } description: {
+                Text("Thu âm cuộc họp, hoặc kéo file âm thanh, video vào đây.")
+            } actions: {
+                Button("Thu âm", systemImage: "record.circle", action: model.toggleRecording)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(model.active != nil || model.isStarting)
+                Button("Import file…") { model.isImporterShown = true }
+            }
         }
     }
 }
