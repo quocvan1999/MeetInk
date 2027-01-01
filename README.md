@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/meetink-lockup-dark.svg">
+    <img src="assets/logo/meetink-lockup.svg" alt="MeetInk" width="480">
+  </picture>
+</p>
+
 # MeetInk
 
 Ứng dụng macOS chép lời cuộc họp ngay trên máy. Yêu cầu macOS 26 trở lên.

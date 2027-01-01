@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+<linearGradient id="la" gradientUnits="userSpaceOnUse" x1="230" y1="700" x2="700" y2="320"><stop offset="0" stop-color="#3A1FB8"/><stop offset="0.55" stop-color="#6A2FE0"/><stop offset="1" stop-color="#C4309A"/></linearGradient>
+<linearGradient id="lb" gradientUnits="userSpaceOnUse" x1="480" y1="560" x2="720" y2="360"><stop offset="0" stop-color="#6A2FE0"/><stop offset="1" stop-color="#C4309A"/></linearGradient>
+<linearGradient id="li" gradientUnits="userSpaceOnUse" x1="798" y1="690" x2="798" y2="500"><stop offset="0" stop-color="#3A1FB8"/><stop offset="1" stop-color="#6A2FE0"/></linearGradient>
+<linearGradient id="ld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A3D"/><stop offset="1" stop-color="#FF3D5A"/></linearGradient>
+</defs><rect x="100" y="100" width="824" height="824" rx="186" fill="#FFFFFF" stroke="#E6E3EF" stroke-width="2"/><g transform="translate(512 512) scale(0.93) translate(-528 -513)">
+<path d="M255 682 C255 520 265 346 355 346 C435 346 419 566 474 566 C529 566 513 346 593 346 C669 346 669 520 669 682" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#la)" stroke-width="106"/>
+<path d="M798 536 V682" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#li)" stroke-width="106"/>
+<path d="M798 292 C817 338 854 366 854 410 C854 441 829 466 798 466 C767 466 742 441 742 410 C742 366 779 338 798 292 Z" fill="url(#ld)"/></g></svg>

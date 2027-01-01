@@ -10,6 +10,8 @@
     </array>
     <key>CFBundleExecutable</key>
     <string>MeetInk</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>com.quocvan1999.MeetInk</string>
     <key>CFBundleInfoDictionaryVersion</key>

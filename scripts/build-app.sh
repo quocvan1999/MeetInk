@@ -20,7 +20,7 @@ cp Resources/Info.plist "$app/Contents/"
 mkdir -p "$app/Contents/Resources/Models"
 cp vendor/models/vi.tzf vendor/models/silero_vad.onnx "$app/Contents/Resources/Models/"
 cp vendor/tinyasr/LICENSE "$app/Contents/Resources/TinyASR-LICENSE.txt"
-cp Resources/THIRD-PARTY.txt "$app/Contents/Resources/"
+cp Resources/THIRD-PARTY.txt Resources/AppIcon.icns "$app/Contents/Resources/"
 plist="$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" \
     -c "Set :CFBundleVersion $VERSION" \
