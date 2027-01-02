@@ -3,6 +3,8 @@ import SwiftUI
 struct TranscriptView: View {
     @Environment(AppModel.self) private var model
     let recording: Recording
+    @AppStorage("transcriptMode") private var mode = TranscriptMode.timeline
+    @State private var isCopied = false
 
     var body: some View {
         content
@@ -13,31 +15,40 @@ struct TranscriptView: View {
                     PlayerBar(player: model.player)
                 }
             }
+            .toolbar {
+                if !model.segments.isEmpty {
+                    ToolbarItem(placement: .principal) {
+                        Picker("Kiểu xem", selection: $mode) {
+                            Text("Nội dung").tag(TranscriptMode.text)
+                            Text("Mốc thời gian").tag(TranscriptMode.timeline)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Sao chép tất cả", systemImage: isCopied ? "checkmark" : "doc.on.doc", action: copyAll)
+                            .help("Sao chép toàn bộ nội dung theo kiểu đang xem")
+                    }
+                }
+            }
+    }
+
+    private func copyAll() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(transcriptText(model.segments, mode: mode), forType: .string)
+        isCopied = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            isCopied = false
+        }
     }
 
     @ViewBuilder private var content: some View {
         if !model.segments.isEmpty {
-            List(model.segments) { segment in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        if let speaker = segment.speaker {
-                            Text(speaker == .me ? "Tôi" : "Người khác")
-                                .font(.headline)
-                                .foregroundStyle(speaker == .me ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                        }
-                        Button(formatTime(segment.start)) { model.player.play(from: segment.start) }
-                            .buttonStyle(.link)
-                            .font(.subheadline.monospacedDigit())
-                            .help("Phát từ đoạn này")
-                    }
-                    Text(segment.text)
-                        .font(.title3)
-                        .lineSpacing(4)
-                        .textSelection(.enabled)
-                }
-                .padding(.vertical, 8)
-                .padding(.horizontal)
-                .listRowSeparator(.hidden)
+            switch mode {
+            case .text:
+                PlainTranscriptView(segments: model.segments)
+            case .timeline:
+                TimelineTranscriptView(segments: model.segments)
             }
         } else {
             switch recording.status {
