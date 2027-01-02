@@ -3,7 +3,7 @@ import SwiftUI
 struct TranscriptView: View {
     @Environment(AppModel.self) private var model
     let recording: Recording
-    @AppStorage("transcriptMode") private var mode = TranscriptMode.timeline
+    @State private var mode = TranscriptMode.text
     @State private var isCopied = false
 
     var body: some View {
