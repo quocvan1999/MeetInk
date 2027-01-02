@@ -9,7 +9,6 @@ final class AppModel {
     /// The recording being captured right now.
     private(set) var active: Recording?
     private(set) var isStarting = false
-    private(set) var live = LiveTranscript()
     private(set) var progress = 0.0
     var errorMessage: String?
     var isImporterShown = false
@@ -61,10 +60,7 @@ final class AppModel {
                     title: "Cuộc họp \(Date.now.formatted(date: .abbreviated, time: .shortened))",
                     source: .recorded, status: .recording)
                 created = recording
-                let tracks = await liveTracks()
-                try await recorder.start(in: store.directory(of: recording)) { speaker, samples in
-                    tracks[speaker]?.feed(samples)
-                }
+                try await recorder.start(in: store.directory(of: recording))
                 active = recording
                 reload()
                 selectedID = recording.id
@@ -74,24 +70,6 @@ final class AppModel {
                 reload()
             }
         }
-    }
-
-    /// Empty when live recognition cannot start; the recording goes on without it.
-    private func liveTracks() async -> [Segment.Speaker: LiveTrack] {
-        live = LiveTranscript()
-        let vocabulary = UserDefaults.standard.string(forKey: "vocabulary") ?? ""
-        var tracks: [Segment.Speaker: LiveTrack] = [:]
-        do {
-            for speaker in [Segment.Speaker.me, .others] {
-                let session = try await engine.liveSession(vocabulary: vocabulary)
-                tracks[speaker] = LiveTrack(session: session) { [live] update in
-                    live.apply(update, speaker: speaker)
-                }
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        return tracks
     }
 
     private func finishRecording(_ recording: Recording) {

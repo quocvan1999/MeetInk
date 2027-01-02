@@ -43,9 +43,7 @@ struct TranscriptView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if model.active?.id == recording.id {
-            LiveTranscriptView(transcript: model.live)
-        } else if !model.segments.isEmpty {
+        if !model.segments.isEmpty {
             switch mode {
             case .text:
                 PlainTranscriptView(segments: model.segments)
@@ -56,7 +54,7 @@ struct TranscriptView: View {
             switch recording.status {
             case .recording:
                 ContentUnavailableView(
-                    "Đang import",
+                    model.active?.id == recording.id ? "Đang thu âm" : "Đang import",
                     systemImage: "waveform",
                     description: Text("Bản chép lời có sau khi xong."))
             case .queued:

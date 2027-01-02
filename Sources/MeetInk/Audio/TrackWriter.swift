@@ -6,16 +6,13 @@ final class TrackWriter: @unchecked Sendable {
     private let queue = DispatchQueue(label: "MeetInk.TrackWriter", qos: .userInitiated)
     /// Host time, in seconds, that position 0 of every track stands for.
     private let origin: Double
-    /// Gets everything written to the file, on the writer's queue.
-    private let onSamples: (@Sendable ([Float]) -> Void)?
     // Only touched on `queue`.
     private var file: AVAudioFile?
     private var converter: AVAudioConverter?
     private var failure: Error?
 
-    init(url: URL, origin: Double, onSamples: (@Sendable ([Float]) -> Void)? = nil) throws {
+    init(url: URL, origin: Double) throws {
         self.origin = origin
-        self.onSamples = onSamples
         file = try AudioFiles.makeWriter(at: url)
     }
 
@@ -94,9 +91,6 @@ final class TrackWriter: @unchecked Sendable {
     private func write(_ buffer: AVAudioPCMBuffer, to file: AVAudioFile) throws {
         guard buffer.frameLength > 0 else { return }
         try file.write(from: buffer)
-        if let onSamples, let data = buffer.floatChannelData?[0] {
-            onSamples(Array(UnsafeBufferPointer(start: data, count: Int(buffer.frameLength))))
-        }
     }
 
     private static func copy(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {

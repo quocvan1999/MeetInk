@@ -19,18 +19,6 @@ actor TinyASREngine: TranscriptionEngine {
         self.modelDirectory = modelDirectory
     }
 
-    func liveSession(vocabulary: String) async throws -> any LiveSession {
-        var message = [CChar](repeating: 0, count: 512)
-        guard let session = tinyasr_session_new(try loadedModels(), "vi", nil, 0, 0, &message, message.count) else {
-            throw Failure(reason: Self.string(message))
-        }
-        let terms = contextTerms(vocabulary)
-        if !terms.isEmpty {
-            tinyasr_session_set_context(session, terms, nil, nil, Self.vocabularyBias)
-        }
-        return TinyASRLiveSession(session)
-    }
-
     func transcribe(_ url: URL, vocabulary: String, progress: @Sendable (Double) -> Void) async throws -> [Word] {
         let models = try loadedModels()
         let audio = try AVAudioFile(forReading: url)
@@ -62,8 +50,6 @@ actor TinyASREngine: TranscriptionEngine {
             tinyasr_file_push(session, samples, Int(buffer.frameLength))
             try drain()
             progress(Double(audio.framePosition) / Double(audio.length))
-            // Lets a recording that starts now get its live sessions without waiting for the whole file.
-            await Task.yield()
         }
         tinyasr_file_finish(session)
         try drain()
