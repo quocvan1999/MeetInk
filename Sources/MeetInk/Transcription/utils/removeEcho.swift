@@ -6,8 +6,18 @@ func removeEcho(_ mine: [Word], others: [Word], run: Int = 3) -> [Word] {
     func key(_ word: Word) -> String {
         word.text.lowercased().trimmingCharacters(in: .punctuationCharacters)
     }
+    // Sorted once and searched by time, so that hours of words stay quick.
+    let heard = others.sorted { $0.start < $1.start }
     let isEcho = mine.map { word in
-        !key(word).isEmpty && others.contains { abs($0.start - word.start) < 1 && key($0) == key(word) }
+        var low = 0
+        var high = heard.count
+        while low < high {
+            let middle = (low + high) / 2
+            if heard[middle].start <= word.start - 1 { low = middle + 1 } else { high = middle }
+        }
+        let text = key(word)
+        return !text.isEmpty
+            && heard[low...].prefix { $0.start < word.start + 1 }.contains { key($0) == text }
     }
     var kept: [Word] = []
     var index = 0

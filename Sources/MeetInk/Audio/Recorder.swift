@@ -31,13 +31,16 @@ final class Recorder {
     /// Called when a track stops working in the middle of a recording.
     var onFailure: ((Error) -> Void)?
 
-    func start(in directory: URL) async throws {
+    func start(
+        in directory: URL, onSamples: @escaping @Sendable (Segment.Speaker, [Float]) -> Void
+    ) async throws {
         guard await AVCaptureDevice.requestAccess(for: .audio) else { throw Failure.microphoneDenied }
         do {
             let origin = AVAudioTime.seconds(forHostTime: mach_absolute_time())
             let microphone = try TrackWriter(
-                url: directory.appending(path: AudioFiles.microphone), origin: origin)
-            let system = try TrackWriter(url: directory.appending(path: AudioFiles.system), origin: origin)
+                url: directory.appending(path: AudioFiles.microphone), origin: origin) { onSamples(.me, $0) }
+            let system = try TrackWriter(
+                url: directory.appending(path: AudioFiles.system), origin: origin) { onSamples(.others, $0) }
             writers = [microphone, system]
 
             let engine = AVAudioEngine()

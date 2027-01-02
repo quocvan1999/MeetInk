@@ -6,13 +6,16 @@ final class TrackWriter: @unchecked Sendable {
     private let queue = DispatchQueue(label: "MeetInk.TrackWriter", qos: .userInitiated)
     /// Host time, in seconds, that position 0 of every track stands for.
     private let origin: Double
+    /// Gets everything written to the file, on the writer's queue.
+    private let onSamples: (@Sendable ([Float]) -> Void)?
     // Only touched on `queue`.
     private var file: AVAudioFile?
     private var converter: AVAudioConverter?
     private var failure: Error?
 
-    init(url: URL, origin: Double) throws {
+    init(url: URL, origin: Double, onSamples: (@Sendable ([Float]) -> Void)? = nil) throws {
         self.origin = origin
+        self.onSamples = onSamples
         file = try AudioFiles.makeWriter(at: url)
     }
 
@@ -54,7 +57,8 @@ final class TrackWriter: @unchecked Sendable {
                 return pending
             }
             if let error { throw error }
-            try file.write(from: output)
+            trim(output, ahead: file.length - AVAudioFramePosition(time * file.processingFormat.sampleRate))
+            try write(output, to: file)
         } catch {
             failure = failure ?? error
         }
@@ -70,8 +74,28 @@ final class TrackWriter: @unchecked Sendable {
         silence.floatChannelData?[0].initialize(repeating: 0, count: Int(silence.frameCapacity))
         while missing > 0 {
             silence.frameLength = AVAudioFrameCount(min(missing, AVAudioFramePosition(silence.frameCapacity)))
-            try file.write(from: silence)
+            try write(silence, to: file)
             missing -= AVAudioFramePosition(silence.frameLength)
+        }
+    }
+
+    /// A device clock running fast puts its track ahead of the others. Dropping at most 20 ms of a buffer
+    /// brings it back without cutting out a word.
+    private func trim(_ buffer: AVAudioPCMBuffer, ahead: AVAudioFramePosition) {
+        let rate = buffer.format.sampleRate
+        let excess = ahead - AVAudioFramePosition(rate / 4)
+        guard excess > 0, let data = buffer.floatChannelData?[0] else { return }
+        let dropped = Int(min(excess, AVAudioFramePosition(rate / 50), AVAudioFramePosition(buffer.frameLength)))
+        let left = Int(buffer.frameLength) - dropped
+        memmove(data, data + dropped, left * MemoryLayout<Float>.size)
+        buffer.frameLength = AVAudioFrameCount(left)
+    }
+
+    private func write(_ buffer: AVAudioPCMBuffer, to file: AVAudioFile) throws {
+        guard buffer.frameLength > 0 else { return }
+        try file.write(from: buffer)
+        if let onSamples, let data = buffer.floatChannelData?[0] {
+            onSamples(Array(UnsafeBufferPointer(start: data, count: Int(buffer.frameLength))))
         }
     }
 
