@@ -37,6 +37,10 @@ struct MeetInkApp: App {
             InspectorCommands()
         }
 
+        Settings {
+            VocabularySettingsView()
+        }
+
         MenuBarExtra("Đang thu", systemImage: "record.circle", isInserted: .constant(model.active != nil)) {
             Button("Dừng thu âm", action: model.toggleRecording)
         }

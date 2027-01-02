@@ -9,6 +9,9 @@ actor TinyASREngine: TranscriptionEngine {
         var errorDescription: String? { "Không chép lời được: \(reason)" }
     }
 
+    /// Twice the library's default of 1.5, which missed more terms on simulated meetings.
+    private static let vocabularyBias: Float = 3
+
     private let modelDirectory: URL
     private var models: OpaquePointer?
 
@@ -16,7 +19,7 @@ actor TinyASREngine: TranscriptionEngine {
         self.modelDirectory = modelDirectory
     }
 
-    func transcribe(_ url: URL, progress: @Sendable (Double) -> Void) async throws -> [Word] {
+    func transcribe(_ url: URL, vocabulary: String, progress: @Sendable (Double) -> Void) async throws -> [Word] {
         let models = try loadedModels()
         let audio = try AVAudioFile(forReading: url)
         var message = [CChar](repeating: 0, count: 512)
@@ -24,6 +27,10 @@ actor TinyASREngine: TranscriptionEngine {
             throw Failure(reason: Self.string(message))
         }
         defer { tinyasr_file_free(session) }
+        let terms = contextTerms(vocabulary)
+        if !terms.isEmpty {
+            tinyasr_file_set_context(session, terms, nil, nil, Self.vocabularyBias)
+        }
 
         var words: [Word] = []
         func drain() throws {

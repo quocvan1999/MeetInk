@@ -181,15 +181,21 @@ final class AppModel {
             let report: @Sendable (Double) -> Void = { [weak self] total in
                 Task { @MainActor in self?.progress = total }
             }
+            let vocabulary = UserDefaults.standard.string(forKey: "vocabulary") ?? ""
             let task = Task { [engine] in
-                var segments: [Segment] = []
+                var words: [[Word]] = []
                 for (index, track) in tracks.enumerated() {
-                    let words = try await engine.transcribe(track.url) { fraction in
+                    words.append(try await engine.transcribe(track.url, vocabulary: vocabulary) { fraction in
                         report((Double(index) + fraction) / Double(tracks.count))
-                    }
-                    segments += makeSegments(words, recordingID: id, speaker: track.speaker)
+                    })
                 }
-                return segments.sorted { $0.start < $1.start }
+                if let mine = tracks.firstIndex(where: { $0.speaker == .me }),
+                    let others = tracks.firstIndex(where: { $0.speaker == .others }) {
+                    words[mine] = removeEcho(words[mine], others: words[others])
+                }
+                return zip(words, tracks)
+                    .flatMap { makeSegments($0, recordingID: id, speaker: $1.speaker) }
+                    .sorted { $0.start < $1.start }
             }
             transcribing = (id, task)
             defer { transcribing = nil }

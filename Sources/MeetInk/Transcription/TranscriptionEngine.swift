@@ -9,6 +9,6 @@ struct Word: Decodable, Sendable {
 }
 
 protocol TranscriptionEngine: Sendable {
-    /// Transcribes a 16 kHz mono audio file. `progress` goes from 0 to 1.
-    func transcribe(_ url: URL, progress: @Sendable (Double) -> Void) async throws -> [Word]
+    /// Transcribes a 16 kHz mono audio file, favoring the words of `vocabulary`. `progress` goes from 0 to 1.
+    func transcribe(_ url: URL, vocabulary: String, progress: @Sendable (Double) -> Void) async throws -> [Word]
 }
